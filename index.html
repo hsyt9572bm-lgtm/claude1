@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Word Counter</title>
+
+  <!-- Makes it installable as an app -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#2563eb">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Word Counter">
+
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 640px;
+      margin: 0 auto;
+      padding: max(env(safe-area-inset-top), 20px) 16px 32px;
+      color: #1a1a1a;
+      background: #fff;
+    }
+    h1 { font-size: 1.5rem; margin-bottom: 2px; }
+    p.sub { color: #666; margin-top: 0; font-size: 0.95rem; }
+    textarea {
+      width: 100%; min-height: 160px; padding: 12px;
+      font-size: 1.05rem; border: 1px solid #ccc; border-radius: 12px;
+      -webkit-appearance: none; resize: vertical;
+    }
+    button {
+      margin-top: 14px; width: 100%; padding: 16px;
+      font-size: 1.1rem; font-weight: 600; border: 0; border-radius: 12px;
+      background: #2563eb; color: white; cursor: pointer;
+    }
+    button:active { background: #1d4ed8; }
+    .summary { margin-top: 22px; color: #444; font-size: 0.95rem; }
+    table { margin-top: 10px; border-collapse: collapse; width: 100%; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #eee; }
+    th { color: #666; font-weight: 600; }
+    td.count { font-variant-numeric: tabular-nums; color: #2563eb; font-weight: 700; }
+    .empty { color: #888; margin-top: 22px; }
+  </style>
+</head>
+<body>
+  <h1>Word Counter</h1>
+  <p class="sub">Type or paste text, then tap Count.</p>
+  <textarea id="text" placeholder="Paste or type some text here...">the quick brown fox jumps over the lazy dog the fox runs the dog barks</textarea>
+  <button onclick="count()">Count</button>
+  <div id="results"></div>
+
+  <script>
+    function count() {
+      const text = document.getElementById("text").value;
+      // runs of letters, apostrophes allowed inside (e.g. "don't");
+      // punctuation, numbers, and stray symbols are ignored.
+      const words = text.toLowerCase().match(/[a-z]+(?:'[a-z]+)?/g) || [];
+      const counts = {};
+      for (const w of words) counts[w] = (counts[w] || 0) + 1;
+      const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+
+      const results = document.getElementById("results");
+      if (sorted.length === 0) {
+        results.innerHTML = '<p class="empty">No words found.</p>';
+        return;
+      }
+      const unique = sorted.length;
+      let html = `<p class="summary">${words.length} words &middot; ${unique} unique</p>`;
+      html += '<table><tr><th>Word</th><th>Count</th></tr>';
+      for (const [word, n] of sorted) {
+        html += `<tr><td>${word}</td><td class="count">${n}</td></tr>`;
+      }
+      html += '</table>';
+      results.innerHTML = html;
+    }
+    count();
+
+    // Register the service worker for offline use.
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("sw.js"));
+    }
+  </script>
+</body>
+</html>

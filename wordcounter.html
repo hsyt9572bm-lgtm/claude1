@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Word Counter</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 40px auto; padding: 0 16px; color: #1a1a1a; }
+    h1 { font-size: 1.6rem; }
+    p.sub { color: #666; margin-top: -6px; }
+    textarea { width: 100%; min-height: 140px; padding: 10px; font-size: 1rem; box-sizing: border-box; border: 1px solid #ccc; border-radius: 8px; }
+    button { margin-top: 12px; padding: 10px 20px; font-size: 1rem; border: 0; border-radius: 8px; background: #2563eb; color: white; cursor: pointer; }
+    button:hover { background: #1d4ed8; }
+    table { margin-top: 24px; border-collapse: collapse; width: 100%; }
+    th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid #eee; }
+    th { color: #666; font-weight: 600; }
+    td.count { font-variant-numeric: tabular-nums; color: #2563eb; font-weight: 600; }
+    .empty { color: #888; margin-top: 24px; }
+  </style>
+</head>
+<body>
+  <h1>Word Counter</h1>
+  <p class="sub">Type or paste text, then click Count. Runs entirely in your browser.</p>
+  <textarea id="text" placeholder="Paste or type some text here...">the quick brown fox jumps over the lazy dog the fox runs the dog barks</textarea>
+  <br>
+  <button onclick="count()">Count</button>
+  <div id="results"></div>
+
+  <script>
+    function count() {
+      const text = document.getElementById("text").value;
+      // match runs of letters (apostrophes allowed inside, e.g. "don't");
+      // punctuation, numbers, and stray symbols are ignored.
+      const words = text.toLowerCase().match(/[a-z]+(?:'[a-z]+)?/g) || [];
+      const counts = {};
+      for (const w of words) counts[w] = (counts[w] || 0) + 1;
+      const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+
+      const results = document.getElementById("results");
+      if (sorted.length === 0) {
+        results.innerHTML = '<p class="empty">No words found.</p>';
+        return;
+      }
+      let html = '<table><tr><th>Word</th><th>Count</th></tr>';
+      for (const [word, n] of sorted) {
+        html += `<tr><td>${word}</td><td class="count">${n}</td></tr>`;
+      }
+      html += '</table>';
+      results.innerHTML = html;
+    }
+    // show results for the example text on load
+    count();
+  </script>
+</body>
+</html>
