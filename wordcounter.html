@@ -29,7 +29,9 @@
   <script>
     function count() {
       const text = document.getElementById("text").value;
-      const words = text.toLowerCase().split(/\s+/).filter(w => w.length > 0);
+      // match runs of letters (apostrophes allowed inside, e.g. "don't");
+      // punctuation, numbers, and stray symbols are ignored.
+      const words = text.toLowerCase().match(/[a-z]+(?:'[a-z]+)?/g) || [];
       const counts = {};
       for (const w of words) counts[w] = (counts[w] || 0) + 1;
       const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
