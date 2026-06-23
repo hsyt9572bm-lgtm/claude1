@@ -1,0 +1,68 @@
+// TripTrade data model.
+// PostgreSQL via Prisma. Arrays use native Postgres integer/text arrays.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Pilot {
+  id       String @id @default(cuid())
+  name     String
+  base     String // e.g. "IND"
+  aircraft String // e.g. "EM7"
+  contact  String // email or phone — shown to a matched pilot to coordinate
+
+  trips Trip[]
+  posts Post[]
+
+  createdAt DateTime @default(now())
+}
+
+model Trip {
+  id        String @id @default(cuid())
+  pairingId String // e.g. "I7028"
+  ownerId   String
+  owner     Pilot  @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  days        Int[] // calendar days of the month this trip occupies, e.g. [10,11,12]
+  creditHours Decimal @db.Decimal(5, 2) // DISPLAY ONLY — never used in matching
+  details     Json    @default("{}") // DISPLAY ONLY — legs, layovers, hotels, report/release times
+  month       String // e.g. "2026-07"
+
+  createdAt DateTime @default(now())
+
+  @@index([ownerId])
+  @@index([month])
+}
+
+enum PostStatus {
+  open
+  matched
+  closed
+}
+
+model Post {
+  id      String @id @default(cuid())
+  pilotId String
+  pilot   Pilot  @relation(fields: [pilotId], references: [id], onDelete: Cascade)
+
+  // One or more trips the pilot wants to shed. Trip ids referenced by value;
+  // not a relation so a trip can be referenced without cascade coupling.
+  giveAwayTripIds String[]
+
+  // The calendar days the pilot is WILLING to work; everything else they want off.
+  acceptDays Int[]
+
+  month  String
+  status PostStatus @default(open)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([month, status])
+}

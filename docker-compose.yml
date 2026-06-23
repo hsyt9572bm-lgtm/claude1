@@ -1,0 +1,18 @@
+# Convenience Postgres for local development.
+#   docker compose up -d
+# Then in /server: cp .env.example .env  (the default DATABASE_URL matches this)
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: triptrade
+    ports:
+      - "5432:5432"
+    volumes:
+      - triptrade_pgdata:/var/lib/postgresql/data
+
+volumes:
+  triptrade_pgdata:
