@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TripTrade — Demo</title>
+<style>
+  :root {
+    --brand:#1f57d6; --brand-50:#eef6ff; --brand-500:#2f6fed;
+    --emerald:#059669; --emerald-50:#ecfdf5; --emerald-200:#a7f3d0;
+    --slate-50:#f8fafc; --slate-100:#f1f5f9; --slate-200:#e2e8f0;
+    --slate-400:#94a3b8; --slate-500:#64748b; --slate-600:#475569; --slate-900:#0f172a;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+         background:var(--slate-50); color:var(--slate-600); -webkit-font-smoothing:antialiased; }
+  header { border-bottom:1px solid var(--slate-200); background:#fff; }
+  .bar { max-width:1024px; margin:0 auto; padding:16px 24px; display:flex; align-items:center; justify-content:space-between; }
+  .logo { display:flex; align-items:center; gap:8px; }
+  .logo .mark { width:32px; height:32px; border-radius:8px; background:var(--brand); color:#fff;
+                 display:flex; align-items:center; justify-content:center; font-weight:700; }
+  h1 { font-size:18px; margin:0; color:var(--slate-900); line-height:1; }
+  .sub { font-size:12px; color:var(--slate-500); margin-top:2px; }
+  select, input { font:inherit; }
+  select, input[type=text], input[type=number] { border:1px solid var(--slate-200); border-radius:6px; padding:6px 8px; font-size:14px; }
+  main { max-width:1024px; margin:0 auto; padding:24px; }
+  .grid { display:grid; grid-template-columns:2fr 1fr; gap:24px; align-items:start; }
+  @media (max-width:820px){ .grid{ grid-template-columns:1fr; } }
+  .card { background:#fff; border:1px solid var(--slate-200); border-radius:16px; padding:20px; }
+  .card + .card { margin-top:24px; }
+  .card h2 { font-size:16px; color:var(--slate-900); margin:0 0 12px; }
+  .row { display:flex; align-items:center; justify-content:space-between; }
+  .btn { border:none; border-radius:6px; padding:8px 14px; font-size:14px; font-weight:500; cursor:pointer; }
+  .btn-primary { background:var(--brand); color:#fff; }
+  .btn-primary:hover { background:#1a47b0; }
+  .btn-outline { background:#fff; border:1px solid var(--brand); color:var(--brand); }
+  .btn-outline:hover { background:var(--brand-50); }
+  .btn-ghost { background:transparent; color:var(--slate-500); }
+  .btn-ghost:hover { background:var(--slate-100); }
+  .muted { color:var(--slate-500); font-size:14px; }
+  .tiny { font-size:12px; color:var(--slate-500); }
+  .label { font-size:14px; font-weight:500; color:#334155; display:block; }
+  .trip { border:1px solid var(--slate-200); border-radius:12px; padding:12px; background:#fff; }
+  .trip.sel { border-color:var(--brand-500); background:var(--brand-50); box-shadow:0 0 0 1px var(--brand-500) inset; }
+  .trip .pid { font-weight:600; color:var(--slate-900); }
+  .trip .credit { text-align:right; }
+  .trip .credit b { color:var(--slate-900); font-size:14px; }
+  .trip .credit span { display:block; font-size:10px; text-transform:uppercase; letter-spacing:.05em; color:var(--slate-400); }
+  .detail { margin-top:8px; border-top:1px solid var(--slate-100); padding-top:8px; font-size:12px; color:var(--slate-500); }
+  .daygrid { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; }
+  .daygrid button { height:36px; border-radius:6px; border:1px solid var(--slate-200); background:#fff; color:var(--slate-600); font-weight:500; cursor:pointer; }
+  .daygrid button.on { background:var(--brand-500); border-color:var(--brand-500); color:#fff; }
+  .daygrid button.on.green { background:var(--emerald); border-color:var(--emerald); }
+  .post { border:1px solid var(--slate-200); border-radius:8px; padding:12px; }
+  .post + .post { margin-top:8px; }
+  .badge { border-radius:999px; padding:2px 8px; font-size:12px; margin-left:8px; }
+  .badge.open { background:#d1fae5; color:#047857; }
+  .badge.closed { background:var(--slate-100); color:var(--slate-500); }
+  .match { border:1px solid var(--emerald-200); background:rgba(236,253,245,.5); border-radius:12px; padding:16px; }
+  .match + .match { margin-top:12px; }
+  .contact { background:var(--emerald); color:#fff; border-radius:6px; padding:6px 12px; font-size:14px; font-weight:500; text-decoration:none; }
+  .swapcols { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:12px; }
+  .stack > * + * { margin-top:8px; }
+  .err { color:#dc2626; font-size:14px; }
+  .hidden { display:none; }
+  .formwrap { background:var(--slate-50); border-radius:12px; padding:16px; margin-bottom:16px; }
+  .twocol { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .note { margin-top:12px; font-size:12px; color:var(--slate-500); }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="logo">
+      <div class="mark">T</div>
+      <div>
+        <h1>TripTrade</h1>
+        <div class="sub">Pilot trip-swap matching · Jul 2026 · <em>standalone demo</em></div>
+      </div>
+    </div>
+    <label class="muted">Signed in as
+      <select id="pilotSelect"></select>
+    </label>
+  </div>
+</header>
+
+<main>
+  <div class="grid">
+    <!-- Matches -->
+    <section>
+      <div class="card">
+        <div class="row">
+          <h2>Matches found</h2>
+          <button class="btn btn-ghost" id="refreshBtn">Refresh</button>
+        </div>
+        <div id="matches"></div>
+      </div>
+    </section>
+
+    <div>
+      <!-- My posts -->
+      <section class="card">
+        <div class="row">
+          <h2>My posts</h2>
+          <button class="btn btn-primary" id="togglePost">New post</button>
+        </div>
+        <div id="postForm" class="formwrap hidden"></div>
+        <div id="posts"></div>
+      </section>
+
+      <!-- My trips -->
+      <section class="card">
+        <div class="row">
+          <h2>My trips</h2>
+          <button class="btn btn-outline" id="toggleTrip">Add trip</button>
+        </div>
+        <div id="tripForm" class="formwrap hidden"></div>
+        <div id="trips" class="stack"></div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<script>
+// ---------------------------------------------------------------------------
+// Matching engine — identical logic to server/src/matcher.js (the tested core).
+// ---------------------------------------------------------------------------
+function resolveTrips(ids, allTrips){
+  if(!Array.isArray(ids)) return [];
+  const want = new Set(ids.map(String));
+  return allTrips.filter(t => want.has(String(t.id)));
+}
+function giveAwayDays(post, allTrips){
+  const days = new Set();
+  for(const t of resolveTrips(post.giveAwayTripIds, allTrips)) for(const d of (t.days||[])) days.add(d);
+  return days;
+}
+function keptWorkingDays(){ return new Set(); } // MVP: only give-away trips in play
+function isSubset(sub, sup){ for(const v of sub) if(!sup.has(v)) return false; return true; }
+function intersects(a,b){ for(const v of a) if(b.has(v)) return true; return false; }
+function matchPosts(A, B, allTrips){
+  if(!A||!B) return false;
+  if(A.id!=null && A.id===B.id) return false;
+  if(A.pilotId!=null && A.pilotId===B.pilotId) return false;
+  if(A.status!=='open' || B.status!=='open') return false;
+  if(A.month!==B.month) return false;
+  const aGive=giveAwayDays(A,allTrips), bGive=giveAwayDays(B,allTrips);
+  if(aGive.size===0 || bGive.size===0) return false;
+  const aAcc=new Set(A.acceptDays||[]), bAcc=new Set(B.acceptDays||[]);
+  if(!isSubset(aGive,bAcc)) return false;
+  if(!isSubset(bGive,aAcc)) return false;
+  if(intersects(bGive, keptWorkingDays(A))) return false;
+  if(intersects(aGive, keptWorkingDays(B))) return false;
+  return true;
+}
+function findMatches(post, openPosts, allTrips){
+  return openPosts.filter(c => c.id!==post.id && matchPosts(post,c,allTrips));
+}
+
+// ---------------------------------------------------------------------------
+// Seed data — mirrors server/prisma/seed.js
+// ---------------------------------------------------------------------------
+const MONTH = '2026-07';
+const pilots = [
+  {id:'alice', name:'Alice Nguyen', base:'IND', aircraft:'EM7', contact:'alice.nguyen@example.com'},
+  {id:'bob',   name:'Bob Carter',   base:'IND', aircraft:'EM7', contact:'317-555-0142'},
+  {id:'carol', name:'Carol Diaz',   base:'IND', aircraft:'EM7', contact:'carol.diaz@example.com'},
+  {id:'dave',  name:'Dave Olsen',   base:'IND', aircraft:'EM7', contact:'317-555-0199'},
+  {id:'erin',  name:'Erin Walsh',   base:'IND', aircraft:'EM7', contact:'erin.walsh@example.com'},
+];
+let trips = [
+  {id:'T1', pairingId:'I7028', ownerId:'alice', days:[10,11,12], creditHours:18.5, month:MONTH, details:{legs:['IND-ORD','ORD-DEN','DEN-IND'], layovers:['DEN'], hotel:'Westin Denver', report:'06:15', release:'19:40'}},
+  {id:'T2', pairingId:'I7100', ownerId:'bob',   days:[20,21],    creditHours:11.2, month:MONTH, details:{legs:['IND-ATL','ATL-IND'], layovers:['ATL'], hotel:'Marriott Airport', report:'12:00', release:'21:15'}},
+  {id:'T3', pairingId:'I7200', ownerId:'carol', days:[5,6],      creditHours:9.8,  month:MONTH, details:{legs:['IND-DFW','DFW-IND'], layovers:['DFW'], hotel:'Hyatt DFW', report:'07:30', release:'18:50'}},
+  {id:'T4', pairingId:'I7201', ownerId:'carol', days:[7],        creditHours:4.6,  month:MONTH, details:{legs:['IND-MEM','MEM-IND'], layovers:[], report:'14:10', release:'22:05'}},
+  {id:'T5', pairingId:'I7300', ownerId:'dave',  days:[5,6,7],    creditHours:16.9, month:MONTH, details:{legs:['IND-LAX','LAX-SFO','SFO-IND'], layovers:['LAX','SFO'], hotel:'Hilton LAX', report:'05:50', release:'20:30'}},
+  {id:'T6', pairingId:'I7400', ownerId:'erin',  days:[25,26,27], creditHours:15.0, month:MONTH, details:{legs:['IND-SEA','SEA-IND'], layovers:['SEA'], hotel:'Grand Hyatt Seattle', report:'08:00', release:'23:00'}},
+];
+let posts = [
+  {id:'P1', pilotId:'alice', giveAwayTripIds:['T1'],      acceptDays:[19,20,21,22],    month:MONTH, status:'open'},
+  {id:'P2', pilotId:'bob',   giveAwayTripIds:['T2'],      acceptDays:[9,10,11,12,13],  month:MONTH, status:'open'},
+  {id:'P3', pilotId:'carol', giveAwayTripIds:['T3','T4'], acceptDays:[5,6,7],          month:MONTH, status:'open'},
+  {id:'P4', pilotId:'dave',  giveAwayTripIds:['T5'],      acceptDays:[5,6,7],          month:MONTH, status:'open'},
+  {id:'P5', pilotId:'erin',  giveAwayTripIds:['T6'],      acceptDays:[1,2,3],          month:MONTH, status:'open'},
+];
+
+let currentPilotId = 'alice';
+let tripCounter = 100, postCounter = 100;
+
+// ---------------------------------------------------------------------------
+// Display helpers
+// ---------------------------------------------------------------------------
+function formatDayRange(days=[]){
+  if(!days.length) return '—';
+  const s=[...days].sort((a,b)=>a-b); const out=[]; let start=s[0], prev=s[0];
+  for(let i=1;i<s.length;i++){ if(s[i]===prev+1){prev=s[i];} else {out.push(start===prev?`${start}`:`${start}–${prev}`); start=prev=s[i];} }
+  out.push(start===prev?`${start}`:`${start}–${prev}`); return out.join(', ');
+}
+const tripById = id => trips.find(t=>String(t.id)===String(id));
+const pilotById = id => pilots.find(p=>p.id===id);
+const esc = s => String(s??'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function tripCardHTML(t, {selectable=false, selected=false, compact=false}={}){
+  const d=t.details||{};
+  const det = !compact ? `<div class="detail">
+    ${d.legs&&d.legs.length?`<div>Legs: ${esc(d.legs.join(' · '))}</div>`:''}
+    ${d.layovers&&d.layovers.length?`<div>Layover: ${esc(d.layovers.join(', '))}</div>`:''}
+    ${d.hotel?`<div>Hotel: ${esc(d.hotel)}</div>`:''}
+    ${d.report||d.release?`<div>Report ${esc(d.report||'—')} / Release ${esc(d.release||'—')}</div>`:''}
+  </div>` : '';
+  return `<div class="trip ${selected?'sel':''}" ${selectable?`data-toggle-trip="${t.id}" style="cursor:pointer"`:''}>
+    <div class="row" style="align-items:flex-start">
+      <div>
+        <div class="pid">${esc(t.pairingId)} ${selectable?`<span style="display:inline-block;width:14px;height:14px;border-radius:3px;border:1px solid ${selected?'var(--brand-500)':'#cbd5e1'};${selected?'background:var(--brand-500)':''};vertical-align:middle"></span>`:''}</div>
+        <div class="muted">Days ${formatDayRange(t.days)}</div>
+      </div>
+      <div class="credit"><b>${Number(t.creditHours).toFixed(1)}</b><span>credit</span></div>
+    </div>${det}
+  </div>`;
+}
+
+function contactHref(c=''){ return c.includes('@') ? `mailto:${c}` : `tel:${c.replace(/[^0-9+]/g,'')}`; }
+
+// ---------------------------------------------------------------------------
+// Day picker
+// ---------------------------------------------------------------------------
+function dayPickerHTML(id, selected, green){
+  let cells='';
+  for(let d=1;d<=31;d++){ cells += `<button type="button" data-day="${d}" class="${selected.includes(d)?'on'+(green?' green':''):''}">${d}</button>`; }
+  return `<div class="daygrid" data-picker="${id}">${cells}</div>
+    <div class="tiny" style="margin-top:8px">${selected.length?'Selected: '+selected.slice().sort((a,b)=>a-b).join(', '):'&nbsp;'}</div>`;
+}
+
+// ---------------------------------------------------------------------------
+// Render
+// ---------------------------------------------------------------------------
+function render(){
+  // pilot switcher
+  const sel=document.getElementById('pilotSelect');
+  sel.innerHTML = pilots.map(p=>`<option value="${p.id}" ${p.id===currentPilotId?'selected':''}>${esc(p.name)} (${p.base}/${p.aircraft})</option>`).join('');
+
+  renderMatches();
+  renderPosts();
+  renderTrips();
+}
+
+function renderMatches(){
+  const el=document.getElementById('matches');
+  const myPosts=posts.filter(p=>p.pilotId===currentPilotId && p.status==='open');
+  if(myPosts.length===0){ el.innerHTML=`<p class="muted">You have no open posts yet. Post a trip to find a swap.</p>`; return; }
+  const open=posts.filter(p=>p.status==='open');
+  let total=0, html='';
+  for(const post of myPosts){
+    const matches=findMatches(post, open, trips);
+    total+=matches.length;
+    if(matches.length===0) continue;
+    const myTrips=post.giveAwayTripIds.map(tripById).filter(Boolean);
+    html+=`<h4 class="tiny" style="text-transform:uppercase;letter-spacing:.05em;font-weight:600;color:var(--slate-400)">Matches for your post (give away days ${formatDayRange(myTrips.flatMap(t=>t.days))})</h4>`;
+    for(const m of matches){
+      const pilot=pilotById(m.pilotId);
+      const theirTrips=m.giveAwayTripIds.map(tripById).filter(Boolean);
+      html+=`<div class="match">
+        <div class="row">
+          <div><div style="font-weight:600;color:var(--slate-900)">${esc(pilot.name)}</div><div class="tiny">${pilot.base} · ${pilot.aircraft}</div></div>
+          <a class="contact" href="${contactHref(pilot.contact)}">Contact: ${esc(pilot.contact)}</a>
+        </div>
+        <div class="swapcols">
+          <div><div class="tiny" style="margin-bottom:4px;font-weight:500">You give them</div><div class="stack">${myTrips.map(t=>tripCardHTML(t,{compact:true})).join('')}</div></div>
+          <div><div class="tiny" style="margin-bottom:4px;font-weight:500">You get</div><div class="stack">${theirTrips.map(t=>tripCardHTML(t,{compact:true})).join('')}</div></div>
+        </div>
+        <p class="note">TripTrade only matches you two — coordinate and execute the swap in FLICA.</p>
+      </div>`;
+    }
+  }
+  if(total===0) html=`<p class="muted">No matches yet across your ${myPosts.length} open post${myPosts.length>1?'s':''}. Check back as more pilots post.</p>`;
+  el.innerHTML=html;
+}
+
+function renderPosts(){
+  const el=document.getElementById('posts');
+  const mine=posts.filter(p=>p.pilotId===currentPilotId);
+  if(mine.length===0){ el.innerHTML=`<p class="muted">No posts yet.</p>`; return; }
+  el.innerHTML=mine.map(post=>`<div class="post">
+    <div class="row">
+      <div>Give away ${post.giveAwayTripIds.length} trip${post.giveAwayTripIds.length>1?'s':''}
+        <span class="badge ${post.status==='open'?'open':'closed'}">${post.status}</span></div>
+      ${post.status==='open'?`<button class="btn btn-ghost tiny" data-close-post="${post.id}">Close</button>`:''}
+    </div>
+    <div class="tiny" style="margin-top:4px">Willing to work: days ${formatDayRange(post.acceptDays)}</div>
+  </div>`).join('');
+}
+
+function renderTrips(){
+  const el=document.getElementById('trips');
+  const mine=trips.filter(t=>t.ownerId===currentPilotId);
+  el.innerHTML = mine.length? mine.map(t=>tripCardHTML(t)).join('') : `<p class="muted">No trips yet. Add the trips you're holding.</p>`;
+}
+
+// ---------------------------------------------------------------------------
+// Forms
+// ---------------------------------------------------------------------------
+let tripFormDays=[];
+function renderTripForm(){
+  document.getElementById('tripForm').innerHTML=`
+    <div class="twocol">
+      <label class="label">Pairing ID<input type="text" id="tf_pid" placeholder="I7028"></label>
+      <label class="label">Credit hours (display only)<input type="number" step="0.1" id="tf_credit" placeholder="18.5"></label>
+    </div>
+    <div style="margin-top:12px"><span class="label">Trip days — tap the calendar</span>
+      <div style="margin-top:8px" id="tf_days">${dayPickerHTML('trip', tripFormDays, false)}</div></div>
+    <div class="twocol" style="margin-top:12px">
+      <label class="label">Legs (comma-separated)<input type="text" id="tf_legs" placeholder="IND-ORD, ORD-DEN"></label>
+      <label class="label">Layover cities<input type="text" id="tf_lay" placeholder="DEN"></label>
+    </div>
+    <p class="err hidden" id="tf_err"></p>
+    <div style="margin-top:12px"><button class="btn btn-primary" id="tf_save">Add trip</button>
+      <button class="btn btn-ghost" id="tf_cancel">Cancel</button></div>`;
+}
+
+let postFormTripIds=[], postFormDays=[];
+function renderPostForm(){
+  const mine=trips.filter(t=>t.ownerId===currentPilotId);
+  document.getElementById('postForm').innerHTML=`
+    <span class="label">Trips to give away <span class="muted">(days you want OFF)</span></span>
+    ${mine.length? `<div class="twocol" style="margin-top:8px" id="pf_trips">${mine.map(t=>tripCardHTML(t,{selectable:true,selected:postFormTripIds.includes(t.id),compact:true})).join('')}</div>`
+      : `<p class="muted" style="margin-top:8px">Add a trip first, then come back to post it.</p>`}
+    <div style="margin-top:16px"><span class="label">Days you're willing to WORK instead <span class="muted">(tap the calendar)</span></span>
+      <div style="margin-top:8px" id="pf_days">${dayPickerHTML('post', postFormDays, true)}</div></div>
+    <p class="err hidden" id="pf_err"></p>
+    <div style="margin-top:12px"><button class="btn btn-primary" id="pf_save">Post &amp; find matches</button>
+      <button class="btn btn-ghost" id="pf_cancel">Cancel</button></div>`;
+}
+
+// ---------------------------------------------------------------------------
+// Events (delegated)
+// ---------------------------------------------------------------------------
+document.getElementById('pilotSelect').addEventListener('change', e=>{ currentPilotId=e.target.value; closeForms(); render(); });
+document.getElementById('refreshBtn').addEventListener('click', render);
+
+document.getElementById('toggleTrip').addEventListener('click', ()=>{
+  const f=document.getElementById('tripForm');
+  if(f.classList.contains('hidden')){ tripFormDays=[]; renderTripForm(); f.classList.remove('hidden'); document.getElementById('toggleTrip').textContent='Close'; }
+  else closeForms();
+});
+document.getElementById('togglePost').addEventListener('click', ()=>{
+  const f=document.getElementById('postForm');
+  if(f.classList.contains('hidden')){ postFormTripIds=[]; postFormDays=[]; renderPostForm(); f.classList.remove('hidden'); document.getElementById('togglePost').textContent='Close'; }
+  else closeForms();
+});
+function closeForms(){
+  document.getElementById('tripForm').classList.add('hidden'); document.getElementById('toggleTrip').textContent='Add trip';
+  document.getElementById('postForm').classList.add('hidden'); document.getElementById('togglePost').textContent='New post';
+}
+
+document.body.addEventListener('click', e=>{
+  const dayBtn=e.target.closest('[data-day]');
+  if(dayBtn){
+    const picker=dayBtn.closest('[data-picker]').dataset.picker;
+    const day=Number(dayBtn.dataset.day);
+    const arr = picker==='trip'? tripFormDays : postFormDays;
+    const i=arr.indexOf(day); if(i>=0) arr.splice(i,1); else arr.push(day);
+    if(picker==='trip') renderTripForm(); else renderPostForm();
+    return;
+  }
+  const togTrip=e.target.closest('[data-toggle-trip]');
+  if(togTrip){
+    const id=togTrip.dataset.toggleTrip;
+    const i=postFormTripIds.indexOf(id); if(i>=0) postFormTripIds.splice(i,1); else postFormTripIds.push(id);
+    renderPostForm(); return;
+  }
+  const closePost=e.target.closest('[data-close-post]');
+  if(closePost){ const p=posts.find(x=>x.id===closePost.dataset.closePost); if(p){p.status='closed'; render();} return; }
+
+  if(e.target.id==='tf_cancel'||e.target.id==='pf_cancel'){ closeForms(); return; }
+  if(e.target.id==='tf_save'){ saveTrip(); return; }
+  if(e.target.id==='pf_save'){ savePost(); return; }
+});
+
+function saveTrip(){
+  const pid=document.getElementById('tf_pid').value.trim();
+  const err=document.getElementById('tf_err');
+  if(!pid){ err.textContent='Enter a pairing ID.'; err.classList.remove('hidden'); return; }
+  if(tripFormDays.length===0){ err.textContent='Tap the calendar to pick the trip days.'; err.classList.remove('hidden'); return; }
+  const legs=document.getElementById('tf_legs').value.split(',').map(s=>s.trim()).filter(Boolean);
+  const lay=document.getElementById('tf_lay').value.split(',').map(s=>s.trim()).filter(Boolean);
+  trips.push({ id:'T'+(++tripCounter), pairingId:pid, ownerId:currentPilotId,
+    days:tripFormDays.slice().sort((a,b)=>a-b), creditHours:Number(document.getElementById('tf_credit').value||0),
+    month:MONTH, details:{legs,layovers:lay} });
+  closeForms(); render();
+}
+
+function savePost(){
+  const err=document.getElementById('pf_err');
+  if(postFormTripIds.length===0){ err.textContent='Pick at least one trip to give away.'; err.classList.remove('hidden'); return; }
+  if(postFormDays.length===0){ err.textContent='Tap the days you are willing to work.'; err.classList.remove('hidden'); return; }
+  posts.push({ id:'P'+(++postCounter), pilotId:currentPilotId, giveAwayTripIds:postFormTripIds.slice(),
+    acceptDays:postFormDays.slice().sort((a,b)=>a-b), month:MONTH, status:'open' });
+  closeForms(); render();
+}
+
+render();
+</script>
+</body>
+</html>
